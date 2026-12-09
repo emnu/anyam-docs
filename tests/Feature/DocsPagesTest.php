@@ -22,14 +22,18 @@ class DocsPagesTest extends TestCase
 
         $this->get('/architecture')
             ->assertOk()
-            ->assertSee('How Anyam Connects AI Coding to Enterprise Runtime');
+            ->assertSee('How Anyam Connects AI Coding to Enterprise Runtime')
+            ->assertSee('Platform Images &amp; Container Architecture', false)
+            ->assertSee('anyam/tunnel-server:latest')
+            ->assertDontSee('project-x');
 
         $this->get('/setup')
             ->assertOk()
             ->assertSee('CLI, MCP &amp; Antigravity Setup', false)
             ->assertSee('macOS (Apple Silicon)')
             ->assertSee('Linux (Server / Dev)')
-            ->assertSee('Windows (PowerShell)');
+            ->assertSee('Windows (PowerShell)')
+            ->assertDontSee('project-x');
 
         $this->get('/reference')
             ->assertOk()

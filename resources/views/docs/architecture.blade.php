@@ -8,16 +8,70 @@
             How Anyam Connects AI Coding to Enterprise Runtime
         </h1>
         <p class="text-base text-slate-300 leading-relaxed">
-            The Anyam Platform monorepo (<code class="font-mono text-emerald-300">project-x</code>) unites the Control Plane, reusable SDKs, pull-based Go Deployer, unified CLI/MCP server, and Private Gateway tunnels—while business apps stay in independent Git repositories.
+            The Anyam Platform monorepo (<code class="font-mono text-emerald-300">anyam</code>) unites the Control Plane, reusable SDKs, pull-based Go Deployer, unified CLI/MCP server, and Private Gateway tunnels—while business apps stay in independent Git repositories.
         </p>
     </header>
 
+    <section class="space-y-6">
+        <div class="max-w-3xl space-y-2">
+            <h2 class="text-2xl font-bold text-white">Platform Images &amp; Container Architecture</h2>
+            <p class="text-sm text-slate-300">
+                The full Anyam Platform runs on <strong>4 core platform images + 1 shared app base image</strong> (plus PostgreSQL 18 and Redis 7).
+            </p>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.02]">
+            <table class="w-full text-left text-sm">
+                <caption class="visually-hidden">Anyam Platform Docker images and roles</caption>
+                <thead class="border-b border-white/10 bg-white/[0.03] text-xs uppercase tracking-wider text-slate-300">
+                    <tr>
+                        <th scope="col" class="px-6 py-4">Service / Image</th>
+                        <th scope="col" class="px-6 py-4">Role</th>
+                        <th scope="col" class="px-6 py-4">Notes</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/10 text-slate-300">
+                    <tr>
+                        <th scope="row" class="px-6 py-4 font-mono text-emerald-300">traefik:v3</th>
+                        <td class="px-6 py-4">Reverse proxy, TLS, path-prefix routing (<code class="font-mono">/{slug}</code>)</td>
+                        <td class="px-6 py-4 text-slate-400">Routes <code class="font-mono">/_auth/*</code> on <code class="font-mono">dev</code>/<code class="font-mono">stg</code>/<code class="font-mono">prod</code> hosts to <code class="font-mono">control-plane</code> (Priority 200, <code class="font-mono">StripPrefix=/_auth</code>, <code class="font-mono">X-Forwarded-Prefix=/_auth</code>) so end-users stay on the app domain.</td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="px-6 py-4 font-mono text-emerald-300">anyam/control-plane:latest</th>
+                        <td class="px-6 py-4">Central Control Plane (<code class="font-mono">./control-plane</code>)</td>
+                        <td class="px-6 py-4 text-slate-400">OAuth2 PKCE SSO, ODC Per-Env IAM, Site Properties/Secrets, Audit Logs, Release/Promote UI, and Timer orchestration.</td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="px-6 py-4 font-mono text-emerald-300">anyam/deployer:latest</th>
+                        <td class="px-6 py-4">Pull-based Go Deployer (<code class="font-mono">./services/deployer</code>)</td>
+                        <td class="px-6 py-4 text-slate-400">Polls Control Plane via <code class="font-mono">ANYAM_NODE_TOKEN</code>, builds app images (repo <code class="font-mono">Dockerfile</code> or managed templates), provisions <code class="font-mono">&lt;slug&gt;_&lt;env&gt;</code> DBs, and runs blue/green swaps.</td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="px-6 py-4 font-mono text-emerald-300">anyam/tunnel-server:latest</th>
+                        <td class="px-6 py-4">Private Gateway broker (<code class="font-mono">./services/tunnel-server</code>)</td>
+                        <td class="px-6 py-4 text-slate-400">WebSocket/HTTP tunnel (<code class="font-mono">:8090</code>) for <code class="font-mono">anyam-connector-agent</code> to reach private/on-prem DBs &amp; APIs.</td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="px-6 py-4 font-mono text-cyan-300">anyam/laravel-base:8.5</th>
+                        <td class="px-6 py-4">Shared PHP 8.5 + extensions + Composer base image</td>
+                        <td class="px-6 py-4 text-slate-400">Base runtime image used by deployed Laravel apps (<code class="font-mono">amd64</code> / <code class="font-mono">arm64</code>).</td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="px-6 py-4 font-mono text-slate-200">postgres:18-alpine &amp; redis:7-alpine</th>
+                        <td class="px-6 py-4">Database &amp; Cache/Queue</td>
+                        <td class="px-6 py-4 text-slate-400">On macOS (<code class="font-mono">docker-compose.mac.yml</code>), provided by host Homebrew (<code class="font-mono">host.docker.internal</code>). On Linux (<code class="font-mono">docker-compose.prod.yml</code>), containerized or managed.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
     <section class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <article class="rounded-2xl border border-white/10 bg-white/[0.03] p-6 space-y-3">
-            <div class="text-xs font-mono text-emerald-400">control-plane/</div>
-            <h2 class="text-lg font-semibold text-white">Control Plane (Laravel 13 + Vue 3)</h2>
+            <div class="text-xs font-mono text-emerald-400">Deployer Node Split</div>
+            <h2 class="text-lg font-semibold text-white"><code class="font-mono">deployer-nonprod</code> vs <code class="font-mono">deployer-prod</code></h2>
             <p class="text-sm text-slate-300 leading-relaxed">
-                Central Identity &amp; Governance hub ("Service Center + Users"). Runs Laravel Passport OAuth2 PKCE, Email TAC &amp; TOTP 2FA, Microsoft Entra ID SSO, encrypted Site Properties, LifeTime Promote Board, and append-only Audit Logs.
+                <code class="font-mono text-slate-200">anyam-deployer-nonprod</code> (<code class="font-mono">ANYAM_NONPROD_NODE_TOKEN</code>) is scoped to <code class="font-mono">["dev", "staging"]</code>. <code class="font-mono text-slate-200">anyam-deployer-prod</code> (<code class="font-mono">ANYAM_PROD_NODE_TOKEN</code>) is scoped to <code class="font-mono">["prod"]</code> and only executes human-approved <strong>Promote → Prod</strong> jobs.
             </p>
         </article>
 
@@ -30,10 +84,10 @@
         </article>
 
         <article class="rounded-2xl border border-white/10 bg-white/[0.03] p-6 space-y-3">
-            <div class="text-xs font-mono text-violet-400">services/deployer/</div>
-            <h2 class="text-lg font-semibold text-white">Pull-Based Go Deployer</h2>
+            <div class="text-xs font-mono text-violet-400">OutSystems-Style Cron</div>
+            <h2 class="text-lg font-semibold text-white">Centralized Scheduled Timers</h2>
             <p class="text-sm text-slate-300 leading-relaxed">
-                Polls Control Plane via <code class="font-mono text-slate-200">anyam_node_...</code> tokens—zero inbound SSH ports required. Clones app repos, applies managed Dockerfiles if omitted, runs migrations, probes <code class="font-mono text-slate-200">/_anyam/health</code>, and swaps Traefik v3 routes with zero downtime.
+                Apps do not run <code class="font-mono">cron</code> inside their containers. Control Plane runs <code class="font-mono">php artisan schedule:work</code> (or 1-minute host cron) and dispatches HMAC-signed <code class="font-mono">POST /_anyam/timers/{key}/run</code> requests.
             </p>
         </article>
 
@@ -54,8 +108,8 @@
         </article>
 
         <article class="rounded-2xl border border-white/10 bg-white/[0.03] p-6 space-y-3">
-            <div class="text-xs font-mono text-emerald-400">anyam-tunnel-server</div>
-            <h2 class="text-lg font-semibold text-white">Private Gateways &amp; Managed DB</h2>
+            <div class="text-xs font-mono text-emerald-400">Managed DB + Gateways</div>
+            <h2 class="text-lg font-semibold text-white">Auto-Provisioned DB &amp; Tunnels</h2>
             <p class="text-sm text-slate-300 leading-relaxed">
                 Auto-provisions <code class="font-mono text-slate-200">&lt;slug&gt;_&lt;env&gt;</code> PostgreSQL databases with least-privilege credentials (or respects admin <code class="font-mono text-slate-200">DB_HOST</code> overrides) and connects on-prem APIs/DBs via encrypted reverse tunnels.
             </p>
@@ -63,46 +117,51 @@
     </section>
 
     <section class="space-y-6">
-        <h2 class="text-2xl font-bold text-white">Traefik v3 Path-Based Routing &amp; Blue/Green Swaps</h2>
+        <h2 class="text-2xl font-bold text-white">Environment Topology (<code class="font-mono text-emerald-300">dev</code>, <code class="font-mono text-cyan-300">staging</code>, <code class="font-mono text-amber-300">prod</code>)</h2>
         <p class="text-sm text-slate-300 max-w-3xl">
-            Every environment uses a single wildcard/environment host with path prefixes, <code class="font-mono text-emerald-300">StripPrefix</code>, and <code class="font-mono text-emerald-300">X-Forwarded-Prefix</code>—requiring only one DNS record and TLS certificate per environment.
+            Every environment uses a single host with path prefixes, <code class="font-mono text-emerald-300">StripPrefix</code>, and <code class="font-mono text-emerald-300">X-Forwarded-Prefix</code>—requiring only one DNS record and TLS certificate per environment.
         </p>
 
         <div class="overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.02]">
             <table class="w-full text-left text-sm">
-                <caption class="visually-hidden">Anyam environment URL routing and promotion rules</caption>
+                <caption class="visually-hidden">Anyam environment URL routing, git branches, deployers, and promotion guardrails</caption>
                 <thead class="border-b border-white/10 bg-white/[0.03] text-xs uppercase tracking-wider text-slate-300">
                     <tr>
                         <th scope="col" class="px-6 py-4">Environment</th>
-                        <th scope="col" class="px-6 py-4">Local Mac URL Pattern</th>
-                        <th scope="col" class="px-6 py-4">Deployer Node</th>
-                        <th scope="col" class="px-6 py-4">AI / MCP Policy</th>
+                        <th scope="col" class="px-6 py-4">Host / URL Pattern</th>
+                        <th scope="col" class="px-6 py-4">Default Git Branch</th>
+                        <th scope="col" class="px-6 py-4">Deployer</th>
+                        <th scope="col" class="px-6 py-4">Promotion / Guardrails</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-white/10 text-slate-300">
                     <tr>
                         <th scope="row" class="px-6 py-4 font-semibold text-white">Control Plane</th>
                         <td class="px-6 py-4 font-mono text-xs text-emerald-300">http://anyam.localhost</td>
-                        <td class="px-6 py-4">Compose service</td>
-                        <td class="px-6 py-4">Read apps/logs, sync manifest, check drift</td>
+                        <td class="px-6 py-4 text-slate-500">—</td>
+                        <td class="px-6 py-4 text-slate-500">—</td>
+                        <td class="px-6 py-4">Accessible only to <code class="font-mono">member</code> (IT) users.</td>
                     </tr>
                     <tr>
-                        <th scope="row" class="px-6 py-4 font-semibold text-white">Development (<code class="font-mono">dev</code>)</th>
+                        <th scope="row" class="px-6 py-4 font-semibold text-white">Dev (<code class="font-mono">dev</code>)</th>
                         <td class="px-6 py-4 font-mono text-xs text-cyan-300">http://dev.anyam.localhost/{slug}</td>
-                        <td class="px-6 py-4"><code class="font-mono text-xs">deployer-nonprod</code></td>
-                        <td class="px-6 py-4">AI can build, deploy, and run timers</td>
+                        <td class="px-6 py-4 font-mono text-xs">develop</td>
+                        <td class="px-6 py-4 font-mono text-xs">deployer-nonprod</td>
+                        <td class="px-6 py-4">Auto-provisions <code class="font-mono">&lt;slug&gt;_dev</code> DB; AI/CLI publish allowed.</td>
                     </tr>
                     <tr>
                         <th scope="row" class="px-6 py-4 font-semibold text-white">Staging (<code class="font-mono">staging</code>)</th>
                         <td class="px-6 py-4 font-mono text-xs text-violet-300">http://stg.anyam.localhost/{slug}</td>
-                        <td class="px-6 py-4"><code class="font-mono text-xs">deployer-nonprod</code></td>
-                        <td class="px-6 py-4">AI can build, deploy, and run timers</td>
+                        <td class="px-6 py-4 font-mono text-xs">staging</td>
+                        <td class="px-6 py-4 font-mono text-xs">deployer-nonprod</td>
+                        <td class="px-6 py-4">Auto-provisions <code class="font-mono">&lt;slug&gt;_staging</code> DB; <code class="font-mono">publish_staging</code> + <code class="font-mono">run_staging_timer</code> allowed.</td>
                     </tr>
                     <tr>
                         <th scope="row" class="px-6 py-4 font-semibold text-white">Production (<code class="font-mono">prod</code>)</th>
                         <td class="px-6 py-4 font-mono text-xs text-amber-300">http://prod.anyam.localhost/{slug}</td>
-                        <td class="px-6 py-4"><code class="font-mono text-xs">deployer-prod</code></td>
-                        <td class="px-6 py-4 text-rose-300">Hard-blocked (HTTP 403). Human LifeTime Promote + Config Drift check required.</td>
+                        <td class="px-6 py-4 font-mono text-xs">main</td>
+                        <td class="px-6 py-4 font-mono text-xs">deployer-prod</td>
+                        <td class="px-6 py-4 text-rose-300">Human-gated Promote only (hard 403 for AI/CLI). Enforces <strong>Config Drift Hard Block</strong>.</td>
                     </tr>
                 </tbody>
             </table>

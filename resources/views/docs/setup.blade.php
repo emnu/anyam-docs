@@ -8,14 +8,14 @@
             CLI, MCP &amp; Antigravity Setup
         </h1>
         <p class="text-base text-slate-300 leading-relaxed">
-            Install the unified <code class="font-mono text-emerald-300">anyam</code> Go binary, authenticate with your Control Plane Personal Access Token, and wire <code class="font-mono text-emerald-300">anyam mcp</code> into Antigravity or VS Code.
+            Install the Anyam Platform stack and unified <code class="font-mono text-emerald-300">anyam</code> Go binary, authenticate with your Control Plane Personal Access Token, and wire <code class="font-mono text-emerald-300">anyam mcp</code> into Antigravity or VS Code.
         </p>
     </header>
 
     <section aria-labelledby="os-setup-heading" class="space-y-6" data-tabs>
         <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-white/10">
             <div>
-                <h2 id="os-setup-heading" class="text-xl font-bold text-white">1. Build &amp; Install <code class="font-mono text-emerald-300">anyam</code> + Stack</h2>
+                <h2 id="os-setup-heading" class="text-xl font-bold text-white">1. Platform Stack &amp; <code class="font-mono text-emerald-300">anyam</code> Binary by OS</h2>
                 <p class="text-sm text-slate-400 mt-1 pb-3">Select your operating system (supports arrow keys &amp; Find-in-page).</p>
             </div>
 
@@ -39,7 +39,10 @@
         <div role="tabpanel" aria-labelledby="tab-macos" tabindex="0">
             <div class="space-y-6 pt-2">
                 <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-6 space-y-4">
-                    <h3 class="text-base font-semibold text-white">Start Local Stack (Colima + Homebrew Postgres 18 &amp; Redis)</h3>
+                    <h3 class="text-base font-semibold text-white">Platform Stack (Colima + Homebrew PostgreSQL 18 &amp; Redis)</h3>
+                    <p class="text-sm text-slate-300">
+                        Create <code class="font-mono">anyam_control_plane</code> in PostgreSQL, configure <code class="font-mono">.env.mac</code> (<code class="font-mono">APP_KEY</code>, <code class="font-mono">DB_USERNAME</code>, <code class="font-mono">DB_PASSWORD</code>, <code class="font-mono">ANYAM_NONPROD_NODE_TOKEN</code>, <code class="font-mono">ANYAM_PROD_NODE_TOKEN</code>), build Control Plane, and start the stack:
+                    </p>
                     <div class="code-block">
                         <div class="flex items-center justify-between border-b border-white/10 px-4 py-2 text-xs text-slate-400">
                             <span class="font-mono">zsh</span>
@@ -48,14 +51,19 @@
                             </button>
                         </div>
                         <pre><code id="cmd-mac-stack">colima start
-cd /opt/homebrew/var/www/project-x
+
+cd /opt/homebrew/var/www/anyam/control-plane
+composer install && npm install && npm run build
+php artisan migrate --force && php artisan db:seed
+
+cd /opt/homebrew/var/www/anyam
 docker-compose --env-file .env.mac -f docker-compose.mac.yml up -d --build</code></pre>
                     </div>
                 </div>
 
                 <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-6 space-y-4">
                     <h3 class="text-base font-semibold text-white">Build, Install &amp; Ad-Hoc Sign <code class="font-mono text-emerald-300">anyam</code></h3>
-                    <p class="text-sm text-slate-300">Remove the previous binary before copying so macOS does not send <code class="font-mono">SIGKILL</code> due to a stale code-signing cache.</p>
+                    <p class="text-sm text-slate-300">Remove the previous inode before copying so macOS does not send <code class="font-mono">SIGKILL</code> (signal 9) due to a stale code-signing cache.</p>
                     <div class="code-block">
                         <div class="flex items-center justify-between border-b border-white/10 px-4 py-2 text-xs text-slate-400">
                             <span class="font-mono">zsh</span>
@@ -63,12 +71,12 @@ docker-compose --env-file .env.mac -f docker-compose.mac.yml up -d --build</code
                                 <span data-copy-label>Copy</span>
                             </button>
                         </div>
-                        <pre><code id="cmd-mac-bin">cd /opt/homebrew/var/www/project-x/services/mcp-cli
+                        <pre><code id="cmd-mac-bin">cd /opt/homebrew/var/www/anyam/services/mcp-cli
 go test ./...
 go build -o bin/anyam ./cmd/anyam
 
 rm -f /opt/homebrew/bin/anyam
-cp /opt/homebrew/var/www/project-x/services/mcp-cli/bin/anyam /opt/homebrew/bin/anyam
+cp /opt/homebrew/var/www/anyam/services/mcp-cli/bin/anyam /opt/homebrew/bin/anyam
 codesign --force --sign - /opt/homebrew/bin/anyam</code></pre>
                     </div>
                 </div>
@@ -99,8 +107,8 @@ codesign --force --sign - /opt/homebrew/bin/anyam</code></pre>
         <div role="tabpanel" aria-labelledby="tab-linux" hidden="until-found">
             <div class="space-y-6 pt-2">
                 <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-6 space-y-4">
-                    <h3 class="text-base font-semibold text-white">Start Production / Server Stack (Docker Engine + Compose)</h3>
-                    <p class="text-sm text-slate-300">Ensure <code class="font-mono">anyam/laravel-base:8.5</code> is built for your architecture (<code class="font-mono">amd64</code> or <code class="font-mono">arm64</code>) and Traefik TLS/Let's Encrypt is configured.</p>
+                    <h3 class="text-base font-semibold text-white">Production / Server Stack (Docker Engine + Compose)</h3>
+                    <p class="text-sm text-slate-300">Point DNS for <code class="font-mono">anyam</code>, <code class="font-mono">dev</code>, <code class="font-mono">stg</code>, <code class="font-mono">prod</code>, and <code class="font-mono">tunnel</code> subdomains, ensure <code class="font-mono">anyam/laravel-base:8.5</code> is available (<code class="font-mono">amd64</code>/<code class="font-mono">arm64</code>), and enable the 1-minute timer cron:</p>
                     <div class="code-block">
                         <div class="flex items-center justify-between border-b border-white/10 px-4 py-2 text-xs text-slate-400">
                             <span class="font-mono">bash</span>
@@ -108,8 +116,13 @@ codesign --force --sign - /opt/homebrew/bin/anyam</code></pre>
                                 <span data-copy-label>Copy</span>
                             </button>
                         </div>
-                        <pre><code id="cmd-linux-stack">cd /path/to/project-x
-docker compose -f docker-compose.prod.yml up -d --build</code></pre>
+                        <pre><code id="cmd-linux-stack">cd /path/to/anyam
+docker compose -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.prod.yml exec control-plane php artisan migrate --force
+docker compose -f docker-compose.prod.yml exec control-plane php artisan db:seed
+
+# Host cron (every minute) for centralized Anyam Timers:
+# * * * * * docker compose -f /path/to/anyam/docker-compose.prod.yml exec -T control-plane php artisan schedule:run &gt;&gt; /dev/null 2&gt;&amp;1</code></pre>
                     </div>
                 </div>
 
@@ -122,7 +135,7 @@ docker compose -f docker-compose.prod.yml up -d --build</code></pre>
                                 <span data-copy-label>Copy</span>
                             </button>
                         </div>
-                        <pre><code id="cmd-linux-bin">cd /path/to/project-x/services/mcp-cli
+                        <pre><code id="cmd-linux-bin">cd /path/to/anyam/services/mcp-cli
 go test ./...
 go build -o bin/anyam ./cmd/anyam
 sudo install -m 755 bin/anyam /usr/local/bin/anyam</code></pre>
@@ -155,6 +168,23 @@ sudo install -m 755 bin/anyam /usr/local/bin/anyam</code></pre>
         <div role="tabpanel" aria-labelledby="tab-windows" hidden="until-found">
             <div class="space-y-6 pt-2">
                 <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-6 space-y-4">
+                    <h3 class="text-base font-semibold text-white">Optional Local Stack (Docker Desktop + WSL 2)</h3>
+                    <p class="text-sm text-slate-300">Most Windows developers only install <code class="font-mono">anyam.exe</code> and connect to the team's Linux Control Plane via <code class="font-mono">anyam login</code>. To host locally:</p>
+                    <div class="code-block">
+                        <div class="flex items-center justify-between border-b border-white/10 px-4 py-2 text-xs text-slate-400">
+                            <span class="font-mono">PowerShell</span>
+                            <button type="button" data-copy-target="cmd-win-stack" class="rounded-md border border-white/10 px-2.5 py-1 text-xs text-slate-300 hover:bg-white/10 hover:text-white min-h-[28px]">
+                                <span data-copy-label>Copy</span>
+                            </button>
+                        </div>
+                        <pre><code id="cmd-win-stack">cd C:\path\to\anyam
+docker compose -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.prod.yml exec control-plane php artisan migrate --force
+docker compose -f docker-compose.prod.yml exec control-plane php artisan db:seed</code></pre>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-6 space-y-4">
                     <h3 class="text-base font-semibold text-white">Build Native <code class="font-mono text-emerald-300">anyam.exe</code> (or Cross-Compile from Mac/Linux)</h3>
                     <p class="text-sm text-slate-300">Add <code class="font-mono">%LOCALAPPDATA%\anyam</code> to your Windows User <code class="font-mono">PATH</code>.</p>
                     <div class="code-block">
@@ -164,7 +194,7 @@ sudo install -m 755 bin/anyam /usr/local/bin/anyam</code></pre>
                                 <span data-copy-label>Copy</span>
                             </button>
                         </div>
-                        <pre><code id="cmd-win-bin">cd C:\path\to\project-x\services\mcp-cli
+                        <pre><code id="cmd-win-bin">cd C:\path\to\anyam\services\mcp-cli
 New-Item -ItemType Directory -Force -Path "$env:LOCALAPPDATA\anyam" | Out-Null
 go build -o "$env:LOCALAPPDATA\anyam\anyam.exe" .\cmd\anyam
 
@@ -200,7 +230,7 @@ go build -o "$env:LOCALAPPDATA\anyam\anyam.exe" .\cmd\anyam
         <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-6 space-y-4">
             <h2 class="text-xl font-bold text-white">2. Authenticate CLI &amp; MCP (<code class="font-mono text-emerald-300">anyam login</code>)</h2>
             <p class="text-sm text-slate-300">
-                Sign into Control Plane (<code class="font-mono">http://anyam.localhost</code>), open <strong>Developer Tokens</strong> (<code class="font-mono">/developer/tokens</code>), and create a Personal Access Token (<code class="font-mono">anyam_pat_...</code>). Credentials are saved to <code class="font-mono">~/.anyam/config.json</code> with <code class="font-mono">0600</code> permissions.
+                Sign into Control Plane (<code class="font-mono">http://anyam.localhost</code>), open <strong>Developer Tokens</strong> (<code class="font-mono">/developer/tokens</code>), and create a Personal Access Token (<code class="font-mono">anyam_pat_...</code>). Credentials are saved to <code class="font-mono">~/.anyam/config.json</code> (<code class="font-mono">%USERPROFILE%\.anyam\config.json</code> on Windows) with <code class="font-mono">0600</code> permissions.
             </p>
             <div class="code-block">
                 <div class="flex items-center justify-between border-b border-white/10 px-4 py-2 text-xs text-slate-400">
