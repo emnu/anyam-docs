@@ -6,7 +6,7 @@
         <p class="text-xs font-mono uppercase tracking-wider text-emerald-400">Authenticated Anyam SSO Session</p>
         <h1 class="text-3xl font-bold tracking-tight text-white">SSO Workspace</h1>
         <p class="text-sm text-slate-300">
-            This route is protected by <code class="font-mono text-emerald-300">['anyam.auth', 'anyam.permission:docs.view']</code> and demonstrates live OAuth2 PKCE + ODC per-environment RBAC.
+            This route is protected by <code class="font-mono text-emerald-300">['anyam.auth', 'anyam.permission:docs.view']</code> and demonstrates live OAuth2 PKCE + per-environment RBAC.
         </p>
     </header>
 

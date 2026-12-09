@@ -39,7 +39,7 @@
             </div>
             <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
                 <div class="text-xs font-mono uppercase tracking-wider text-cyan-400">Deployment</div>
-                <div class="mt-2 text-lg font-semibold text-white">Blue / Green + LifeTime</div>
+                <div class="mt-2 text-lg font-semibold text-white">Blue / Green + Release Pipeline</div>
                 <p class="mt-1 text-sm text-slate-400">Pull-based Go deployer, Traefik v3 routing, Config Drift block, 1-click rollback.</p>
             </div>
             <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
@@ -59,7 +59,7 @@
 <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
     <div class="max-w-2xl">
         <h2 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            OutSystems-grade governance, open-source code
+            Enterprise-grade governance, open-source code
         </h2>
         <p class="mt-3 text-slate-400">
             Every Anyam app is standard Laravel 13, Go, or Node code living in its own Git repository—augmented with a declarative <code class="font-mono text-emerald-300">platform.json</code> contract.
@@ -92,15 +92,15 @@
                 </tr>
                 <tr>
                     <th scope="row" class="px-6 py-4 font-medium text-white">Central SSO, 2FA &amp; RBAC</th>
-                    <td class="px-6 py-4 text-slate-400">Built-in (e.g. ODC)</td>
+                    <td class="px-6 py-4 text-slate-400">Built-in (proprietary)</td>
                     <td class="px-6 py-4 text-slate-400">Rebuilt per app</td>
                     <td class="px-6 py-4 text-emerald-200">Central OAuth2 PKCE, Entra ID, Email TAC/TOTP, per-env RBAC</td>
                 </tr>
                 <tr>
                     <th scope="row" class="px-6 py-4 font-medium text-white">Dev → Staging → Prod</th>
-                    <td class="px-6 py-4 text-slate-400">LifeTime visual promote</td>
+                    <td class="px-6 py-4 text-slate-400">Visual environment promotion</td>
                     <td class="px-6 py-4 text-slate-400">Custom CI/CD scripts</td>
-                    <td class="px-6 py-4 text-emerald-200">LifeTime Promote Board, Config Drift Hard-Block, 1-Click Rollback</td>
+                    <td class="px-6 py-4 text-emerald-200">Release Promote Board, Config Drift Hard-Block, 1-Click Rollback</td>
                 </tr>
                 <tr>
                     <th scope="row" class="px-6 py-4 font-medium text-white">AI Safety Guardrails</th>

@@ -39,7 +39,7 @@
                     <tr>
                         <th scope="row" class="px-6 py-4 font-mono text-emerald-300">anyam/control-plane:latest</th>
                         <td class="px-6 py-4">Central Control Plane (<code class="font-mono">./control-plane</code>)</td>
-                        <td class="px-6 py-4 text-slate-400">OAuth2 PKCE SSO, ODC Per-Env IAM, Site Properties/Secrets, Audit Logs, Release/Promote UI, and Timer orchestration.</td>
+                        <td class="px-6 py-4 text-slate-400">OAuth2 PKCE SSO, Per-Env IAM, Environment Config &amp; Secrets, Audit Logs, Release/Promote UI, and Timer orchestration.</td>
                     </tr>
                     <tr>
                         <th scope="row" class="px-6 py-4 font-mono text-emerald-300">anyam/deployer:latest</th>
@@ -84,7 +84,7 @@
         </article>
 
         <article class="rounded-2xl border border-white/10 bg-white/[0.03] p-6 space-y-3">
-            <div class="text-xs font-mono text-violet-400">OutSystems-Style Cron</div>
+            <div class="text-xs font-mono text-violet-400">Centralized Cron</div>
             <h2 class="text-lg font-semibold text-white">Centralized Scheduled Timers</h2>
             <p class="text-sm text-slate-300 leading-relaxed">
                 Apps do not run <code class="font-mono">cron</code> inside their containers. Control Plane runs <code class="font-mono">php artisan schedule:work</code> (or 1-minute host cron) and dispatches HMAC-signed <code class="font-mono">POST /_anyam/timers/{key}/run</code> requests.
@@ -100,7 +100,7 @@
         </article>
 
         <article class="rounded-2xl border border-white/10 bg-white/[0.03] p-6 space-y-3">
-            <div class="text-xs font-mono text-rose-400">ODC-Style Per-Env IAM</div>
+            <div class="text-xs font-mono text-rose-400">Per-Environment IAM</div>
             <h2 class="text-lg font-semibold text-white">Two User Planes &amp; Isolated Envs</h2>
             <p class="text-sm text-slate-300 leading-relaxed">
                 Separates <code class="font-mono text-slate-200">member</code> (IT/Developers accessing Control Plane + Apps) from <code class="font-mono text-slate-200">end_user</code> (Business users accessing deployed apps only). Group memberships are scoped per environment (<code class="font-mono text-slate-200">dev</code>, <code class="font-mono text-slate-200">staging</code>, <code class="font-mono text-slate-200">prod</code>).

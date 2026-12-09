@@ -18,14 +18,20 @@ class DocsPagesTest extends TestCase
             ->assertOk()
             ->assertSee('Why drag-and-drop when AI codes it faster?')
             ->assertSee('AI writes the code. Anyam runs the enterprise.')
-            ->assertSee('Code in Antigravity or VS Code.');
+            ->assertSee('Code in Antigravity or VS Code.')
+            ->assertDontSee('OutSystems')
+            ->assertDontSee('LifeTime')
+            ->assertDontSee('ODC');
 
         $this->get('/architecture')
             ->assertOk()
             ->assertSee('How Anyam Connects AI Coding to Enterprise Runtime')
             ->assertSee('Platform Images &amp; Container Architecture', false)
             ->assertSee('anyam/tunnel-server:latest')
-            ->assertDontSee('project-x');
+            ->assertDontSee('project-x')
+            ->assertDontSee('OutSystems')
+            ->assertDontSee('LifeTime')
+            ->assertDontSee('ODC');
 
         $this->get('/setup')
             ->assertOk()
