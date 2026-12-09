@@ -12,6 +12,147 @@
         </p>
     </header>
 
+    <section aria-labelledby="arch-diagram-heading" class="space-y-4">
+        <div class="flex items-center justify-between gap-4">
+            <h2 id="arch-diagram-heading" class="text-2xl font-bold text-white">End-to-End Platform Topology</h2>
+            <span class="hidden sm:inline-flex items-center rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1 text-xs font-mono text-emerald-300">
+                Zero-Secret AI · Pull-Based Deploy · Path-Prefix Routing
+            </span>
+        </div>
+
+        <figure class="rounded-2xl border border-white/10 bg-[#0b1120] p-4 sm:p-6 overflow-x-auto">
+            <svg viewBox="0 0 1120 560" class="w-full min-w-[760px] h-auto" role="img" aria-labelledby="arch-svg-title arch-svg-desc">
+                <title id="arch-svg-title">Anyam Platform Architecture Diagram</title>
+                <desc id="arch-svg-desc">
+                    Shows AI IDEs (Antigravity and VS Code) connecting via the unified anyam CLI and MCP server to the Anyam Control Plane, which governs OAuth2 PKCE SSO, per-environment RBAC, encrypted config, and timers. Pull-based Deployer nodes (non-prod and prod) build and swap containers behind Traefik v3 path-prefix routing, backed by Managed PostgreSQL and Private Gateway tunnels to on-prem systems.
+                </desc>
+                <defs>
+                    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+                    </marker>
+                    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee"/>
+                    </marker>
+                    <marker id="arrow-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa"/>
+                    </marker>
+                    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+                    </marker>
+                </defs>
+
+                <!-- Background Zone Labels -->
+                <rect x="16" y="16" width="260" height="528" rx="16" fill="#0f172a" fill-opacity="0.7" stroke="#334155" stroke-width="1"/>
+                <text x="34" y="44" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11" font-weight="600">1. DEVELOPER &amp; AI WORKFLOW</text>
+
+                <rect x="304" y="16" width="350" height="528" rx="16" fill="#0f172a" fill-opacity="0.7" stroke="#10b981" stroke-opacity="0.35" stroke-width="1.2"/>
+                <text x="322" y="44" fill="#34d399" font-family="ui-monospace, monospace" font-size="11" font-weight="600">2. ANYAM CONTROL PLANE</text>
+
+                <rect x="682" y="16" width="422" height="528" rx="16" fill="#0f172a" fill-opacity="0.7" stroke="#22d3ee" stroke-opacity="0.35" stroke-width="1.2"/>
+                <text x="700" y="44" fill="#22d3ee" font-family="ui-monospace, monospace" font-size="11" font-weight="600">3. ENTERPRISE RUNTIME &amp; DELIVERY</text>
+
+                <!-- Column 1: Developer & AI -->
+                <rect x="34" y="70" width="224" height="104" rx="12" fill="#111827" stroke="#475569"/>
+                <text x="50" y="96" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="14" font-weight="700">Antigravity / VS Code</text>
+                <text x="50" y="118" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">AI writes Laravel 13 / Go / Node</text>
+                <text x="50" y="138" fill="#34d399" font-family="ui-monospace, monospace" font-size="11">AGENTS.md + anyam-app-builder</text>
+                <text x="50" y="158" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">platform.json (declarative)</text>
+
+                <rect x="34" y="218" width="224" height="122" rx="12" fill="#111827" stroke="#34d399" stroke-opacity="0.6"/>
+                <text x="50" y="244" fill="#34d399" font-family="ui-monospace, monospace" font-size="13" font-weight="700">anyam CLI &amp; MCP</text>
+                <text x="50" y="264" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">Single Go binary (Mac/Linux/Win)</text>
+                <text x="50" y="286" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">• scaffold_app / sync_manifest</text>
+                <text x="50" y="304" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">• publish_staging (dev/stg only)</text>
+                <text x="50" y="322" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="11">• Secrets [REDACTED] · No Prod</text>
+
+                <rect x="34" y="384" width="224" height="136" rx="12" fill="#111827" stroke="#475569"/>
+                <text x="50" y="410" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="14" font-weight="700">Independent Git Repos</text>
+                <text x="50" y="432" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">Zero vendor lock-in</text>
+                <text x="50" y="456" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">branch: develop → dev</text>
+                <text x="50" y="474" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">branch: staging → staging</text>
+                <text x="50" y="492" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">branch: main    → prod</text>
+
+                <!-- Column 2: Control Plane -->
+                <rect x="322" y="70" width="314" height="148" rx="12" fill="#0d1b2a" stroke="#10b981" stroke-opacity="0.7"/>
+                <text x="340" y="96" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Control Plane (anyam.localhost)</text>
+                <text x="340" y="116" fill="#34d399" font-family="ui-monospace, monospace" font-size="11">anyam/control-plane:latest</text>
+                <text x="340" y="140" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">• OAuth2 PKCE SSO + Email TAC / TOTP / Entra ID</text>
+                <text x="340" y="160" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">• Per-Env IAM (member vs end_user)</text>
+                <text x="340" y="180" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">• Encrypted Config &amp; Secrets + Audit Logs</text>
+                <text x="340" y="200" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">• Release Promote Board + Drift Hard-Block</text>
+
+                <rect x="322" y="242" width="314" height="92" rx="12" fill="#111827" stroke="#a78bfa" stroke-opacity="0.6"/>
+                <text x="340" y="268" fill="#a78bfa" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Centralized Timer Scheduler</text>
+                <text x="340" y="290" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">php artisan schedule:work / cron</text>
+                <text x="340" y="310" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">HMAC-signed POST /_anyam/timers/{key}/run</text>
+
+                <rect x="322" y="358" width="314" height="162" rx="12" fill="#111827" stroke="#fbbf24" stroke-opacity="0.5"/>
+                <text x="340" y="384" fill="#fbbf24" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Pull-Based Go Deployers</text>
+                <text x="340" y="404" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">No inbound SSH · Polls via ANYAM_NODE_TOKEN</text>
+                <rect x="338" y="418" width="134" height="84" rx="8" fill="#0f172a" stroke="#22d3ee" stroke-opacity="0.5"/>
+                <text x="348" y="440" fill="#22d3ee" font-family="ui-monospace, monospace" font-size="11" font-weight="700">deployer-nonprod</text>
+                <text x="348" y="458" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="11">dev + staging</text>
+                <text x="348" y="476" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="10">AI publish allowed</text>
+                <text x="348" y="492" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="10">Managed &lt;slug&gt;_dev/stg</text>
+
+                <rect x="486" y="418" width="134" height="84" rx="8" fill="#0f172a" stroke="#fbbf24" stroke-opacity="0.6"/>
+                <text x="496" y="440" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="11" font-weight="700">deployer-prod</text>
+                <text x="496" y="458" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="11">prod only</text>
+                <text x="496" y="476" fill="#fca5a5" font-family="system-ui, sans-serif" font-size="10">Human Promote only</text>
+                <text x="496" y="492" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="10">1-Click Rollback</text>
+
+                <!-- Column 3: Runtime & Delivery -->
+                <rect x="700" y="70" width="386" height="86" rx="12" fill="#111827" stroke="#22d3ee" stroke-opacity="0.7"/>
+                <text x="718" y="96" fill="#22d3ee" font-family="ui-monospace, monospace" font-size="14" font-weight="700">Traefik v3 Reverse Proxy</text>
+                <text x="718" y="118" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">dev|stg|prod.anyam.localhost/{slug}  (StripPrefix)</text>
+                <text x="718" y="138" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">/_auth/* → control-plane (seamless same-domain SSO)</text>
+
+                <rect x="700" y="180" width="386" height="140" rx="12" fill="#111827" stroke="#34d399" stroke-opacity="0.6"/>
+                <text x="718" y="206" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="14" font-weight="700">App Containers (Blue / Green)</text>
+                <text x="718" y="226" fill="#34d399" font-family="ui-monospace, monospace" font-size="11">anyam/laravel-base:8.5 + anyam/laravel-sdk</text>
+                <text x="718" y="250" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">• Probes /_anyam/health before traffic swap</text>
+                <text x="718" y="270" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">• anyam.auth &amp; anyam.permission:* RBAC</text>
+                <text x="718" y="290" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">• Read-only anyam_users shadow table (SQL JOINs)</text>
+                <text x="718" y="310" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">• Signed /_anyam/logs &amp; /_anyam/timers/{key}/run</text>
+
+                <rect x="700" y="344" width="186" height="92" rx="12" fill="#111827" stroke="#475569"/>
+                <text x="716" y="370" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Managed Postgres 18</text>
+                <text x="716" y="392" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">&lt;slug&gt;_dev / stg / prod</text>
+                <text x="716" y="412" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11">Or DB_HOST override</text>
+
+                <rect x="900" y="344" width="186" height="92" rx="12" fill="#111827" stroke="#475569"/>
+                <text x="916" y="370" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Private Gateways</text>
+                <text x="916" y="392" fill="#22d3ee" font-family="ui-monospace, monospace" font-size="11">anyam/tunnel-server</text>
+                <text x="916" y="412" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11">Encrypted tunnel to VPC</text>
+
+                <rect x="700" y="456" width="386" height="64" rx="12" fill="#090d16" stroke="#334155"/>
+                <text x="718" y="482" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="12" font-weight="600">On-Prem / Private VPC Systems</text>
+                <text x="718" y="502" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">anyam-connector-agent → MSSQL / Oracle / Internal ERP APIs</text>
+
+                <!-- Connectors -->
+                <line x1="146" y1="174" x2="146" y2="212" stroke="#34d399" stroke-width="2" marker-end="url(#arrow-emerald)"/>
+                <line x1="258" y1="278" x2="316" y2="170" stroke="#34d399" stroke-width="2" marker-end="url(#arrow-emerald)"/>
+                <line x1="258" y1="452" x2="332" y2="452" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-amber)"/>
+                <line x1="479" y1="218" x2="479" y2="236" stroke="#a78bfa" stroke-width="2" marker-end="url(#arrow-violet)"/>
+                <line x1="479" y1="334" x2="479" y2="352" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrow-amber)"/>
+
+                <!-- Control Plane / Deployer to Runtime -->
+                <line x1="636" y1="115" x2="694" y2="115" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow-cyan)"/>
+                <line x1="636" y1="288" x2="694" y2="288" stroke="#a78bfa" stroke-width="2" marker-end="url(#arrow-violet)"/>
+                <line x1="636" y1="440" x2="694" y2="245" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrow-amber)"/>
+
+                <!-- Traefik & App connections -->
+                <line x1="893" y1="156" x2="893" y2="174" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow-cyan)"/>
+                <line x1="793" y1="320" x2="793" y2="338" stroke="#34d399" stroke-width="2" marker-end="url(#arrow-emerald)"/>
+                <line x1="993" y1="320" x2="993" y2="338" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow-cyan)"/>
+                <line x1="993" y1="436" x2="993" y2="450" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow-cyan)"/>
+            </svg>
+            <figcaption class="mt-4 text-xs text-slate-400">
+                Figure 1: Anyam Platform end-to-end flow—from AI coding in Antigravity/VS Code and <code class="font-mono text-emerald-300">anyam mcp</code> to Control Plane governance, pull-based blue/green deployments behind Traefik v3, Managed PostgreSQL, and Private Gateway tunnels.
+            </figcaption>
+        </figure>
+    </section>
+
     <section class="space-y-6">
         <div class="max-w-3xl space-y-2">
             <h2 class="text-2xl font-bold text-white">Platform Images &amp; Container Architecture</h2>

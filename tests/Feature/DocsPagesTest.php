@@ -26,6 +26,8 @@ class DocsPagesTest extends TestCase
         $this->get('/architecture')
             ->assertOk()
             ->assertSee('How Anyam Connects AI Coding to Enterprise Runtime')
+            ->assertSee('End-to-End Platform Topology')
+            ->assertSee('Anyam Platform Architecture Diagram')
             ->assertSee('Platform Images &amp; Container Architecture', false)
             ->assertSee('anyam/tunnel-server:latest')
             ->assertDontSee('project-x')
