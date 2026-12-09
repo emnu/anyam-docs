@@ -1,0 +1,80 @@
+{
+  "$schema": "https://anyam.local/schemas/platform.schema.json",
+  "app": "docs",
+  "name": "Anyam Docs",
+  "runtime": "laravel",
+  "health_check": "/_anyam/health",
+  "permissions": [
+    "docs.view",
+    "docs.manage"
+  ],
+  "groups": [
+    {
+      "slug": "docs-reader",
+      "name": "Docs Reader",
+      "description": "Access authenticated Anyam Docs workspace and environment diagnostics",
+      "permissions": [
+        "docs.view"
+      ]
+    },
+    {
+      "slug": "docs-editor",
+      "name": "Docs Editor",
+      "description": "Manage Anyam Docs configuration and workspace settings",
+      "permissions": [
+        "docs.view",
+        "docs.manage"
+      ]
+    }
+  ],
+  "menus": [
+    {
+      "label": "Overview",
+      "route": "/",
+      "permission": "docs.view"
+    },
+    {
+      "label": "Architecture",
+      "route": "/architecture",
+      "permission": "docs.view"
+    },
+    {
+      "label": "CLI & MCP Setup",
+      "route": "/setup",
+      "permission": "docs.view"
+    },
+    {
+      "label": "SDK & Reference",
+      "route": "/reference",
+      "permission": "docs.view"
+    },
+    {
+      "label": "SSO Workspace",
+      "route": "/workspace",
+      "permission": "docs.view"
+    }
+  ],
+  "required_config_keys": [
+    {
+      "key": "APP_DISPLAY_BANNER",
+      "type": "string",
+      "is_secret": false,
+      "description": "Environment banner label shown in the documentation header"
+    },
+    {
+      "key": "DOCS_SUPPORT_EMAIL",
+      "type": "string",
+      "is_secret": false,
+      "description": "Platform engineering contact email shown in documentation footer"
+    }
+  ],
+  "timers": [
+    {
+      "key": "daily-heartbeat",
+      "command": "app:heartbeat",
+      "cron": "0 2 * * *",
+      "description": "Daily Anyam Docs platform health & index heartbeat",
+      "timeout_seconds": 60
+    }
+  ]
+}
