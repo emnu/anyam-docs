@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use Anyam\Sdk\AnyamManager;
+use App\Support\DocsCatalog;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -14,7 +16,39 @@ class DocsController extends Controller
 
     public function overview(Request $request): View
     {
-        return view('docs.overview', $this->sharedData($request, 'overview', 'Anyam Platform — AI Writes the Code. Anyam Runs the Enterprise.'));
+        return view('docs.overview', array_merge(
+            $this->sharedData($request, 'overview', 'Anyam Platform Documentation — Why drag-and-drop when AI codes it faster?'),
+            [
+                'categories' => DocsCatalog::categories(),
+            ]
+        ));
+    }
+
+    public function article(Request $request, string $category, ?string $article = null): View|RedirectResponse
+    {
+        $resolved = DocsCatalog::findArticle($category, $article);
+        abort_if($resolved === null, 404);
+
+        if ($article === null) {
+            $basePath = $this->resolveBasePath($request);
+
+            return redirect()->to($basePath.'/docs/'.$resolved['category']['slug'].'/'.$resolved['article']['slug']);
+        }
+
+        return view('docs.article', array_merge(
+            $this->sharedData(
+                $request,
+                'docs',
+                $resolved['article']['title'].' — '.$resolved['category']['title'].' | Anyam Docs'
+            ),
+            [
+                'categories' => DocsCatalog::categories(),
+                'currentCategory' => $resolved['category'],
+                'currentArticle' => $resolved['article'],
+                'prevArticle' => $resolved['prev'],
+                'nextArticle' => $resolved['next'],
+            ]
+        ));
     }
 
     public function architecture(Request $request): View
@@ -44,17 +78,17 @@ class DocsController extends Controller
      */
     private function sharedData(Request $request, string $activePage, string $title): array
     {
-        $prefix = (string) $request->header('X-Forwarded-Prefix', '');
-        if ($prefix === '' && is_string(config('app.url'))) {
-            $prefix = (string) (parse_url((string) config('app.url'), PHP_URL_PATH) ?? '');
-        }
-        $basePath = $prefix !== '' && $prefix !== '/' ? '/'.trim($prefix, '/') : rtrim($request->getBaseUrl(), '/');
-
+        $basePath = $this->resolveBasePath($request);
         $user = $this->anyam->user();
+        $runtime = (string) $request->query('runtime', 'laravel');
+        if (! in_array($runtime, ['laravel', 'go', 'platform'], true)) {
+            $runtime = 'laravel';
+        }
 
         return [
             'pageTitle' => $title,
             'activePage' => $activePage,
+            'activeRuntime' => $runtime,
             'basePath' => $basePath,
             'loginUrl' => $basePath.'/auth/anyam/redirect',
             'logoutUrl' => $basePath.'/auth/anyam/logout',
@@ -64,5 +98,15 @@ class DocsController extends Controller
             'banner' => env('APP_DISPLAY_BANNER', 'v1.0 · Enterprise Platform'),
             'supportEmail' => env('DOCS_SUPPORT_EMAIL', 'platform@anyam.local'),
         ];
+    }
+
+    private function resolveBasePath(Request $request): string
+    {
+        $prefix = (string) $request->header('X-Forwarded-Prefix', '');
+        if ($prefix === '' && is_string(config('app.url'))) {
+            $prefix = (string) (parse_url((string) config('app.url'), PHP_URL_PATH) ?? '');
+        }
+
+        return $prefix !== '' && $prefix !== '/' ? '/'.trim($prefix, '/') : rtrim($request->getBaseUrl(), '/');
     }
 }
