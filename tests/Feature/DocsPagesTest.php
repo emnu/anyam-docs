@@ -13,15 +13,26 @@ class DocsPagesTest extends TestCase
         config(['app.url' => 'http://localhost']);
     }
 
-    public function test_landing_page_renders_hero_search_and_13_category_cards(): void
+    public function test_overview_page_renders_original_product_landing(): void
     {
-        $response = $this->get('/');
-
-        $response->assertOk()
-            ->assertSee('Anyam Platform Documentation')
+        $this->get('/')
+            ->assertOk()
             ->assertSee('Why drag-and-drop when AI codes it faster?')
             ->assertSee('AI writes the code. Anyam runs the enterprise.')
             ->assertSee('Code in Antigravity or VS Code.')
+            ->assertSee('Enterprise-grade governance, open-source code')
+            ->assertDontSee('OutSystems')
+            ->assertDontSee('LifeTime')
+            ->assertDontSee('Service Center')
+            ->assertDontSee('ODC');
+    }
+
+    public function test_documentation_hub_renders_hero_search_and_13_category_cards(): void
+    {
+        $response = $this->get('/documentation');
+
+        $response->assertOk()
+            ->assertSee('Anyam Platform Documentation')
             ->assertSee('id="docs-search-input"', false)
             ->assertSee('13 categories')
             ->assertDontSee('OutSystems')

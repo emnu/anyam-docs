@@ -16,8 +16,13 @@ class DocsController extends Controller
 
     public function overview(Request $request): View
     {
-        return view('docs.overview', array_merge(
-            $this->sharedData($request, 'overview', 'Anyam Platform Documentation — Why drag-and-drop when AI codes it faster?'),
+        return view('docs.overview', $this->sharedData($request, 'overview', 'Anyam Platform — AI Writes the Code. Anyam Runs the Enterprise.'));
+    }
+
+    public function documentation(Request $request): View
+    {
+        return view('docs.documentation', array_merge(
+            $this->sharedData($request, 'documentation', 'Anyam Platform Documentation'),
             [
                 'categories' => DocsCatalog::categories(),
             ]
@@ -38,7 +43,7 @@ class DocsController extends Controller
         return view('docs.article', array_merge(
             $this->sharedData(
                 $request,
-                'docs',
+                'documentation',
                 $resolved['article']['title'].' — '.$resolved['category']['title'].' | Anyam Docs'
             ),
             [

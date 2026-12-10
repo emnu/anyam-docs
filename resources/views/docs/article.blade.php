@@ -5,7 +5,7 @@
 <div class="border-b border-white/10 bg-[#090e1a]">
     <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
         <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-            <a href="{{ $basePath }}/?runtime={{ $activeRuntime }}" class="hover:text-white underline underline-offset-4">Docs</a>
+            <a href="{{ $basePath }}/documentation?runtime={{ $activeRuntime }}" class="hover:text-white underline underline-offset-4">Docs</a>
             <span aria-hidden="true">/</span>
             <a href="{{ $basePath }}/docs/{{ $currentCategory['slug'] }}/{{ $currentCategory['articles'][0]['slug'] }}?runtime={{ $activeRuntime }}"
                class="hover:text-white underline underline-offset-4">
