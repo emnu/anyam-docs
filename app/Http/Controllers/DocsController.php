@@ -129,7 +129,7 @@ class DocsController extends Controller
             'loginUrl' => $basePath.'/auth/anyam/redirect',
             'logoutUrl' => $basePath.'/auth/anyam/logout',
             'anyamUser' => $user,
-            'anyamEnv' => config('anyam.env', 'dev'),
+            'anyamEnv' => config('anyam.environment', env('ANYAM_ENV', 'dev')),
             'controlPlaneUrl' => config('anyam.url', 'http://anyam.localhost'),
             'banner' => env('APP_DISPLAY_BANNER', 'v1.0 · Enterprise Platform'),
             'supportEmail' => env('DOCS_SUPPORT_EMAIL', 'platform@anyam.local'),

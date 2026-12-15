@@ -101,6 +101,15 @@ class DocsPagesTest extends TestCase
             ->assertRedirect();
     }
 
+    public function test_environment_badge_reflects_anyam_environment_config(): void
+    {
+        config(['anyam.environment' => 'prod']);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('PROD');
+    }
+
     public function test_training_hub_and_module_pages_render_cleanly(): void
     {
         $this->get('/training')
