@@ -187,4 +187,113 @@ document.addEventListener('DOMContentLoaded', () => {
             sidebarEl.classList.toggle('hidden', expanded);
         });
     }
+
+    // Training: Knowledge Check reveal toggles
+    document.querySelectorAll('[data-quiz-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-quiz-toggle');
+            const ans = targetId ? document.getElementById(targetId) : null;
+            if (!ans) return;
+            const expanded = btn.getAttribute('aria-expanded') === 'true';
+            btn.setAttribute('aria-expanded', String(!expanded));
+            ans.hidden = expanded;
+            btn.textContent = expanded ? 'Reveal Answer' : 'Hide Answer';
+        });
+    });
+
+    // Training: Screenshot lightbox (<dialog>)
+    const lightbox = document.getElementById('screenshot-lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxTitle = document.getElementById('lightbox-title');
+    const lightboxClose = document.getElementById('lightbox-close');
+    if (lightbox && lightboxImg && lightboxTitle) {
+        document.querySelectorAll('[data-lightbox-src]').forEach((el) => {
+            el.addEventListener('click', () => {
+                lightboxImg.src = el.getAttribute('data-lightbox-src') || '';
+                const title = el.getAttribute('data-lightbox-title') || '';
+                lightboxImg.alt = title;
+                lightboxTitle.textContent = title;
+                lightbox.showModal();
+            });
+        });
+        if (lightboxClose) {
+            lightboxClose.addEventListener('click', () => lightbox.close());
+        }
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) lightbox.close();
+        });
+    }
+
+    // Training: Lab & Capstone checklist persistence (localStorage)
+    const STORAGE_KEY = 'anyam_training_labs_v1';
+    const loadProgress = () => {
+        try {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        } catch {
+            return {};
+        }
+    };
+    const saveProgress = (data) => {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch {
+            // ignore storage quota errors
+        }
+    };
+
+    const labChecks = Array.from(document.querySelectorAll('[data-lab-check]'));
+    if (labChecks.length > 0) {
+        const state = loadProgress();
+        const updateCounter = () => {
+            const modSlug = labChecks[0].getAttribute('data-lab-check');
+            const doneCount = labChecks.filter((cb) => cb.checked).length;
+            const counterEl = document.querySelector(`[data-lab-counter="${modSlug}"]`);
+            if (counterEl) counterEl.textContent = `${doneCount} / ${labChecks.length} done`;
+        };
+
+        labChecks.forEach((cb) => {
+            const modSlug = cb.getAttribute('data-lab-check');
+            const idx = cb.getAttribute('data-step-index');
+            if (state[modSlug] && state[modSlug][idx]) {
+                cb.checked = true;
+            }
+            cb.addEventListener('change', () => {
+                const nextState = loadProgress();
+                nextState[modSlug] = nextState[modSlug] || {};
+                nextState[modSlug][idx] = cb.checked;
+                saveProgress(nextState);
+                updateCounter();
+            });
+        });
+        updateCounter();
+    }
+
+    // Training Hub: Overall progress bar
+    const progressRoot = document.querySelector('[data-training-progress]');
+    if (progressRoot) {
+        const state = loadProgress();
+        const badges = Array.from(document.querySelectorAll('[data-module-badge]'));
+        let totalSteps = 0;
+        let doneSteps = 0;
+
+        badges.forEach((badge) => {
+            const slug = badge.getAttribute('data-module-badge');
+            const match = (badge.textContent || '').match(/(\d+)/);
+            const count = match ? parseInt(match[1], 10) : 0;
+            totalSteps += count;
+            const modDone = state[slug] ? Object.values(state[slug]).filter(Boolean).length : 0;
+            doneSteps += Math.min(modDone, count);
+            if (modDone > 0) {
+                badge.textContent = `${modDone}/${count} done`;
+            }
+        });
+
+        const pct = totalSteps > 0 ? Math.round((doneSteps / totalSteps) * 100) : 0;
+        const label = document.getElementById('training-progress-label');
+        const fill = document.getElementById('training-progress-fill');
+        const bar = document.getElementById('training-progress-bar');
+        if (label) label.textContent = `${doneSteps} / ${totalSteps} steps completed (${pct}%)`;
+        if (fill) fill.style.width = `${pct}%`;
+        if (bar) bar.setAttribute('aria-valuenow', String(pct));
+    }
 });

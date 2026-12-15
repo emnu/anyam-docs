@@ -100,4 +100,35 @@ class DocsPagesTest extends TestCase
         $this->get('/workspace')
             ->assertRedirect();
     }
+
+    public function test_training_hub_and_module_pages_render_cleanly(): void
+    {
+        $this->get('/training')
+            ->assertOk()
+            ->assertSee('Anyam Developer &amp; AI Agent Training', false)
+            ->assertSee('Module 1')
+            ->assertSee('Module 8')
+            ->assertSee('Capstone')
+            ->assertDontSee('OutSystems')
+            ->assertDontSee('LifeTime')
+            ->assertDontSee('Service Center')
+            ->assertDontSee('ODC');
+
+        $this->get('/training/module-01-mental-model-and-guardrails')
+            ->assertOk()
+            ->assertSee('Platform Mental Model &amp; Guardrails', false)
+            ->assertSee('Interactive Knowledge Check')
+            ->assertDontSee('OutSystems')
+            ->assertDontSee('LifeTime')
+            ->assertDontSee('Service Center')
+            ->assertDontSee('ODC');
+
+        $this->get('/training/capstone')
+            ->assertOk()
+            ->assertSee('Capstone Pass Criteria Checklist')
+            ->assertDontSee('OutSystems');
+
+        $this->get('/training/non-existent-module')
+            ->assertNotFound();
+    }
 }

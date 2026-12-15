@@ -39,6 +39,11 @@
       "permission": "docs.view"
     },
     {
+      "label": "Training",
+      "route": "/training",
+      "permission": "docs.view"
+    },
+    {
       "label": "Architecture",
       "route": "/architecture",
       "permission": "docs.view"

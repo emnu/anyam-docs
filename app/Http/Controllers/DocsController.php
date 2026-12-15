@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Anyam\Sdk\AnyamManager;
 use App\Support\DocsCatalog;
+use App\Support\TrainingCatalog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -74,6 +75,36 @@ class DocsController extends Controller
     public function workspace(Request $request): View
     {
         return view('docs.workspace', $this->sharedData($request, 'workspace', 'SSO Workspace — Anyam Platform Docs'));
+    }
+
+    public function training(Request $request): View
+    {
+        return view('docs.training', array_merge(
+            $this->sharedData($request, 'training', 'Developer & AI Agent Training — Anyam Platform'),
+            [
+                'modules' => TrainingCatalog::modules(),
+            ]
+        ));
+    }
+
+    public function trainingModule(Request $request, string $module): View
+    {
+        $resolved = TrainingCatalog::findModule($module);
+        abort_if($resolved === null, 404);
+
+        return view('docs.training-module', array_merge(
+            $this->sharedData(
+                $request,
+                'training',
+                $resolved['module']['number'].': '.$resolved['module']['title'].' — Anyam Training'
+            ),
+            [
+                'modules' => TrainingCatalog::modules(),
+                'currentModule' => $resolved['module'],
+                'prevModule' => $resolved['prev'],
+                'nextModule' => $resolved['next'],
+            ]
+        ));
     }
 
     /**

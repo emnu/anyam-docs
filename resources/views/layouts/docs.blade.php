@@ -32,6 +32,7 @@
                         $navItems = [
                             ['key' => 'overview', 'label' => 'Overview', 'href' => $basePath.'/'],
                             ['key' => 'documentation', 'label' => 'Documentation', 'href' => $basePath.'/documentation'],
+                            ['key' => 'training', 'label' => 'Training', 'href' => $basePath.'/training'],
                             ['key' => 'architecture', 'label' => 'Architecture', 'href' => $basePath.'/architecture'],
                             ['key' => 'setup', 'label' => 'CLI & MCP Setup', 'href' => $basePath.'/setup'],
                             ['key' => 'reference', 'label' => 'SDK & Reference', 'href' => $basePath.'/reference'],
@@ -128,6 +129,7 @@
             <div class="flex flex-wrap items-center gap-5">
                 <a href="{{ $basePath }}/" class="hover:text-white transition-colors">Overview</a>
                 <a href="{{ $basePath }}/documentation" class="hover:text-white transition-colors">Documentation</a>
+                <a href="{{ $basePath }}/training" class="hover:text-white transition-colors">Training</a>
                 <a href="{{ $basePath }}/architecture" class="hover:text-white transition-colors">Architecture</a>
                 <a href="{{ $basePath }}/setup" class="hover:text-white transition-colors">Setup</a>
                 <a href="{{ $basePath }}/reference" class="hover:text-white transition-colors">Reference</a>
