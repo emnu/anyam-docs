@@ -424,29 +424,48 @@ final class DocsCatalog
                     [
                         'slug' => 'outbound-reverse-tunnel-vpn',
                         'title' => 'How outbound reverse-tunnel VPN works',
-                        'summary' => 'Reach private VPCs and on-prem networks with zero inbound firewall ports.',
-                        'updated_at' => '2026-12-10',
+                        'summary' => 'Reach private VPCs and on-prem networks via fixed-port TCP forwarding and 45s heartbeats with zero inbound firewall ports.',
+                        'updated_at' => '2026-12-16',
                         'sections' => [
                             [
-                                'heading' => 'Architecture',
+                                'heading' => 'Architecture & 45-second heartbeats',
                                 'paragraphs' => [
-                                    'anyam-connector-agent runs inside your private network and opens an outbound encrypted WebSocket tunnel to anyam/tunnel-server. App containers call internal service routes without exposing on-prem ports to the internet.',
+                                    'anyam-connector-agent runs inside your private network and opens an outbound encrypted WebSocket tunnel to anyam/tunnel-server (wss://{dev|stg|prod}.domain.com/_tunnel). tunnel-server sends periodic 45-second heartbeats so Control Plane reflects live online status with zero inbound firewall ports.',
+                                    'Note on HTTPS: tunnel-server forwards raw TCP streams, so https targets work over a tcp route (or connect over http:// inside the already-encrypted wss:// tunnel).',
                                 ],
                             ],
                         ],
                     ],
                     [
                         'slug' => 'registering-a-private-gateway',
-                        'title' => 'Registering a Private Gateway (anyam_gw_...)',
-                        'summary' => 'Create gateway tokens in Control Plane and bind tcp or http routes to app environments.',
-                        'updated_at' => '2026-12-10',
+                        'title' => 'Registering a Private Gateway & fixed-port routes',
+                        'summary' => 'Create gateway tokens (anyam_gw_...), bind app-specific or All Apps (Shared) routes, and auto-inject ANYAM_GATEWAY_<ROUTE>_* env vars.',
+                        'updated_at' => '2026-12-16',
                         'sections' => [
                             [
-                                'heading' => 'Gateway registration',
+                                'heading' => 'Fixed-port forwarding (31000+) & Activate / Refresh Port',
                                 'bullets' => [
                                     'Register a gateway in Control Plane (/gateways) to receive a one-time anyam_gw_... agent token.',
-                                    'Expose target tcp (e.g. MSSQL/Oracle/Postgres) or http (internal REST/ERP) routes.',
-                                    'Bind routes to specific app environments so deployer injects ANYAM_GATEWAY_URL automatically.',
+                                    'Create tcp (MySQL, Oracle, MSSQL, Postgres) or http (internal REST/ERP) routes, bound to a specific app or marked All Apps (Shared) (app_id = null).',
+                                    'Control Plane assigns a fixed port (31000+ persisted on gateway_routes.forwarded_port) and calls POST /forward on tunnel-server on creation, during deployment, or via Activate / Refresh Port in the UI.',
+                                    'Discover available gateways and routes anytime via list_gateways (MCP) or anyam gateways (CLI) (GET /api/v1/gateways).',
+                                ],
+                            ],
+                            [
+                                'heading' => 'Auto-injected per-route environment variables',
+                                'paragraphs' => [
+                                    'anyam/deployer injects ANYAM_TUNNEL_SERVER_URL, ANYAM_GATEWAY_ROUTES (JSON), and per-route convenience variables derived from the Route Name:',
+                                ],
+                                'bullets' => [
+                                    'ANYAM_GATEWAY_<ROUTE_NAME>_HOST (e.g. tunnel-server)',
+                                    'ANYAM_GATEWAY_<ROUTE_NAME>_PORT (e.g. 31000)',
+                                    'ANYAM_GATEWAY_<ROUTE_NAME>_URL (for http routes, e.g. http://tunnel-server:31001)',
+                                    'Examples: route mySQL -> ANYAM_GATEWAY_MYSQL_HOST / _PORT; route Oracle DB -> ANYAM_GATEWAY_ORACLE_DB_HOST / _PORT; route test_api (http) -> ANYAM_GATEWAY_TEST_API_HOST / _PORT / _URL.',
+                                ],
+                                'code' => [
+                                    'lang' => 'php',
+                                    'label' => 'config/database.php / Http::baseUrl()',
+                                    'content' => "'host' => env('ANYAM_GATEWAY_MYSQL_HOST', env('DB_HOST', '127.0.0.1')),\n'port' => env('ANYAM_GATEWAY_MYSQL_PORT', env('DB_PORT', '3306')),",
                                 ],
                             ],
                         ],
@@ -799,15 +818,17 @@ final class DocsCatalog
                     [
                         'slug' => 'anyam-cli-command-reference',
                         'title' => 'anyam CLI command reference',
-                        'summary' => 'All 11 subcommands: login, apps, new, sync, publish, drift, logs, app-logs, doctor, install-skill, and mcp.',
-                        'updated_at' => '2026-12-10',
+                        'summary' => 'All 13 subcommands: login, apps, gateways, new, clone, sync, publish, drift, logs, app-logs, doctor, install-skill, and mcp.',
+                        'updated_at' => '2026-12-16',
                         'sections' => [
                             [
                                 'heading' => 'CLI commands',
                                 'bullets' => [
                                     'anyam login --url <url> --token <pat> — Save credentials to ~/.anyam/config.json (0600).',
                                     'anyam apps — List registered apps and dev/staging/prod versions.',
+                                    'anyam gateways — List registered Private Gateways, online status, tunnel_host/port, and env_var_prefix.',
                                     'anyam new <slug> [--runtime laravel|go] — Register, scaffold, and sync a new app.',
+                                    'anyam clone <slug> [--dir <path>] — Clone an existing Anyam repo and auto-configure .env.',
                                     'anyam sync — Validate and sync local platform.json to Control Plane.',
                                     'anyam publish --env dev|staging --version <tag> — Queue build_and_deploy (blocks prod).',
                                     'anyam drift <slug> — Check Staging/manifest keys missing in Production.',
@@ -823,13 +844,14 @@ final class DocsCatalog
                     [
                         'slug' => 'anyam-mcp-tool-schemas',
                         'title' => 'anyam MCP tool schemas & payloads',
-                        'summary' => 'All 11 MCP tools exposed over stdio JSON-RPC 2.0 with required scopes and guardrails.',
-                        'updated_at' => '2026-12-10',
+                        'summary' => 'All 13 MCP tools exposed over stdio JSON-RPC 2.0 with required scopes and guardrails.',
+                        'updated_at' => '2026-12-16',
                         'sections' => [
                             [
                                 'heading' => 'MCP tool catalog',
                                 'bullets' => [
                                     'list_apps / get_app_status (apps:read)',
+                                    'list_gateways (apps:read — online status, tunnel_host, tunnel_port, env_var_prefix)',
                                     'list_site_properties (config:keys:read — secrets [REDACTED])',
                                     'check_prod_drift (apps:read)',
                                     'sync_manifest (manifest:sync)',
@@ -837,6 +859,7 @@ final class DocsCatalog
                                     'get_deployment_logs / get_app_logs (logs:read)',
                                     'run_staging_timer (timers:run — hard 403 on prod)',
                                     'scaffold_app (apps:write — supports confirm_existing)',
+                                    'clone_app (apps:read — clones repo & writes .env)',
                                     'doctor (local pre-flight check)',
                                 ],
                             ],

@@ -313,9 +313,11 @@ final class TrainingCatalog
                         ],
                     ],
                     [
-                        'heading' => '2. Private Gateways (list_gateways & ANYAM_GATEWAY_URL)',
+                        'heading' => '2. Private Gateways (Fixed-Port Tunnels & Auto-Injected Env Vars)',
                         'paragraphs' => [
-                            'Discover registered gateways with list_gateways (MCP) or anyam gateways (CLI). Operators run anyam-connector-agent inside the private VPC, opening an outbound reverse tunnel to anyam-tunnel-server (/_tunnel) with zero inbound firewall ports.',
+                            'Discover registered gateways and routes with list_gateways (MCP) or anyam gateways (CLI) (GET /api/v1/gateways) to inspect online status, tunnel_host, tunnel_port, and env_var_prefix.',
+                            'Operators run anyam-connector-agent inside the private VPC, opening an outbound WebSocket tunnel to anyam-tunnel-server (/_tunnel) with 45-second heartbeats. Control Plane assigns a fixed port (31000+ via POST /forward or Activate / Refresh Port) for app-specific or All Apps (Shared) routes.',
+                            'At deploy time, anyam/deployer injects ANYAM_TUNNEL_SERVER_URL, ANYAM_GATEWAY_ROUTES (JSON), and per-route vars: ANYAM_GATEWAY_<ROUTE_NAME>_HOST, _PORT, and _URL (for http routes). Store only credentials/DB name in Site Properties & Secrets; never hardcode 127.0.0.1.',
                         ],
                     ],
                 ],

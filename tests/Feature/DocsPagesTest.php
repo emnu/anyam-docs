@@ -70,6 +70,12 @@ class DocsPagesTest extends TestCase
             ->assertDontSee('Service Center')
             ->assertDontSee('ODC');
 
+        $this->get('/docs/private-gateways/registering-a-private-gateway')
+            ->assertOk()
+            ->assertSee('31000+')
+            ->assertSee('ANYAM_GATEWAY_MYSQL_HOST')
+            ->assertSee('list_gateways');
+
         $this->get('/docs/non-existent-category/nope')
             ->assertNotFound();
     }
